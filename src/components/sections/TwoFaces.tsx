@@ -1,22 +1,5 @@
-'use client';
-
-import { useState } from 'react';
-import dynamic from 'next/dynamic';
-import SplitText from '@/components/kairo/SplitText';
-import { identity } from '@/data/profile';
-
-const Interactive3DModel = dynamic(
-  () => import('@/components/kairo/Interactive3DModel'),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="w-full h-full min-h-[360px] flex items-center justify-center">
-        <div className="h-8 w-8 rounded-full border border-line border-t-accent animate-spin" />
-      </div>
-    ),
-  }
-);
-
+import Image from 'next/image';
+import Reveal from '@/components/ui/Reveal';
 
 interface Discipline {
   id: 'design' | 'code';
@@ -77,124 +60,67 @@ const DISCIPLINES: Discipline[] = [
 ];
 
 export default function TwoFaces() {
-  const [activeTab, setActiveTab] = useState<'design' | 'code'>('design');
-  const current = DISCIPLINES.find((d) => d.id === activeTab) || DISCIPLINES[0];
-
   return (
-    <section id="faces" className="sect sect--top relative">
-      <div className="shell">
-
-        {/* Section Header — open, editorial */}
-        <div className="grid grid-cols-12 gap-x-6 gap-y-4 items-end">
-          <div className="col-span-12 lg:col-span-7">
-            <p className="eyebrow eyebrow--accent">01 — Philosophy</p>
-            <h2 className="mt-4 display-md text-ink">
-              <SplitText text="Two hands, one habit" mode="line" />
-            </h2>
+    <section id="about" className="sect scroll-mt-24">
+      <div className="shell grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+        {/* Portrait */}
+        <Reveal className="lg:col-span-5">
+          <div className="rounded-[2rem] bg-peach p-4">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-tan/30">
+              <Image
+                src="/profile1.png"
+                alt="Dinksira Elsa at work"
+                fill
+                sizes="(min-width: 1024px) 420px, 100vw"
+                className="object-cover object-top"
+              />
+            </div>
           </div>
-          <p className="col-span-12 lg:col-span-5 text-sm sm:text-base text-soft leading-relaxed lg:text-right">
-            {identity.name.split(' ')[0]} designs in Figma and ships what was drawn — no handover loss, no fidelity gap.
-          </p>
-        </div>
+        </Reveal>
 
-        {/* Tab Switcher — minimal, editorial pill selector */}
-        <div className="mt-12 inline-flex items-center gap-1 rounded-full border border-line bg-surface/40 p-1 backdrop-blur">
-          {DISCIPLINES.map((d) => {
-            const isActive = activeTab === d.id;
-            return (
-              <button
-                key={d.id}
-                onClick={() => setActiveTab(d.id)}
-                className={`relative px-5 py-2 rounded-full text-xs uppercase tracking-[0.18em] font-medium transition-all duration-300 ${
-                  isActive
-                    ? 'bg-ink text-bg shadow-sm'
-                    : 'text-soft hover:text-ink'
-                }`}
-              >
-                <span className="mr-2 opacity-40">{d.number}</span>
-                {d.tab}
-              </button>
-            );
-          })}
-        </div>
+        {/* Story */}
+        <div className="lg:col-span-7">
+          <Reveal>
+            <h2 className="display-md text-ink">
+              A little <em>about</em> me
+            </h2>
+          </Reveal>
 
-        {/* Content: Two-Column — Info + 3D Model */}
-        <div className="mt-10 grid grid-cols-12 gap-8 lg:gap-12 items-start">
-
-          {/* Left: Discipline Details — open, no heavy boxing */}
-          <div className="col-span-12 lg:col-span-6">
-            <div className="pt-2">
-              {/* Tagline */}
-              <p className="editorial text-base sm:text-lg text-accent">
-                {current.tagline}
-              </p>
-
-              {/* Title */}
-              <h3 className="mt-3 font-display text-2xl sm:text-3xl lg:text-4xl text-ink font-normal leading-tight">
-                {current.title}
-              </h3>
-
-              {/* Description */}
-              <p className="mt-5 text-base leading-relaxed text-soft max-w-[46ch]">
-                {current.description}
-              </p>
-
-              {/* Skills — clean grid, no heavy borders */}
-              <div className="mt-8">
-                <p className="text-[0.6875rem] uppercase tracking-[0.22em] text-soft font-medium">
-                  Core Capabilities
+          {DISCIPLINES.map((d, i) => (
+            <Reveal key={d.id} delay={0.05 + i * 0.05}>
+              <div className={i === 0 ? 'mt-8' : 'mt-10 border-t border-line pt-10'}>
+                <p className="eyebrow text-rust">
+                  {d.number} — {d.tab}
                 </p>
-                <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3">
-                  {current.skills.map((skill) => (
-                    <li key={skill} className="flex items-center gap-2.5 text-sm text-soft">
-                      <span className="h-px w-4 bg-accent/60 shrink-0" />
-                      <span>{skill}</span>
+                <h3 className="mt-3 font-display text-2xl text-ink">{d.title}</h3>
+                <p className="mt-1 font-display text-lg italic text-rust">
+                  {d.tagline}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-soft sm:text-base">
+                  {d.description}
+                </p>
+
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {d.skills.map((skill) => (
+                    <li key={skill} className="chip">
+                      {skill}
                     </li>
                   ))}
                 </ul>
-              </div>
 
-              {/* Metrics — hairline grid, no plates */}
-              <div className="mt-10 grid grid-cols-3 gap-4 border-t border-line pt-7">
-                {current.metrics.map((m) => (
-                  <div key={m.label}>
-                    <p className="font-display text-2xl sm:text-3xl text-ink font-normal">{m.value}</p>
-                    <p className="mt-1 text-[0.6875rem] uppercase tracking-wider text-soft">{m.label}</p>
-                  </div>
-                ))}
+                <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+                  {d.metrics.map((m) => (
+                    <div key={m.label}>
+                      <dd className="font-display text-2xl text-ink">{m.value}</dd>
+                      <dt className="text-[0.625rem] uppercase tracking-[0.16em] text-taupe">
+                        {m.label}
+                      </dt>
+                    </div>
+                  ))}
+                </dl>
               </div>
-            </div>
-          </div>
-
-          {/* Right: Interactive 3D Viewport */}
-          <div className="col-span-12 lg:col-span-6">
-            <div className="rounded-3xl overflow-hidden border border-line/80 bg-bg-alt">
-              {/* Viewport Header */}
-              <div className="flex items-center justify-between px-5 py-3.5 border-b border-line/60">
-                <div className="flex items-center gap-2">
-                  <span className={`flex h-2 w-2 rounded-full animate-pulse ${activeTab === 'design' ? 'bg-amber-400' : 'bg-cyan-400'}`} />
-                  <span className="text-[0.6875rem] uppercase tracking-wider text-soft">Interactive Viewport</span>
-                </div>
-                <span className="text-[0.6875rem] text-soft/60 uppercase tracking-wider">
-                  {activeTab === 'design' ? 'Design Mode' : 'Code Mode'}
-                </span>
-              </div>
-
-              {/* 3D Model */}
-              <div className="p-4">
-                <Interactive3DModel mode={activeTab} />
-              </div>
-
-              {/* Viewport Footer */}
-              <div className="px-5 py-3 border-t border-line/60 flex items-center gap-2">
-                <span className="h-px flex-1 bg-line/60" />
-                <span className="text-[0.6875rem] uppercase tracking-wider text-soft/60">
-                  Drag · Rotate · Explore
-                </span>
-                <span className="h-px flex-1 bg-line/60" />
-              </div>
-            </div>
-          </div>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

@@ -1,6 +1,5 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: ['selector', '[data-theme="dark"]'],
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -10,49 +9,42 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ivory: 'var(--ivory)',
-        charcoal: 'var(--charcoal)',
-        accent: 'var(--accent)',
-        'accent-hover': 'var(--accent-hover)',
+        cream: 'var(--cream)',
+        peach: 'var(--peach)',
+        card: 'var(--card)',
+        rust: 'var(--rust)',
+        'rust-soft': 'var(--rust-soft)',
+        'rust-deep': 'var(--rust-deep)',
+        cocoa: 'var(--cocoa)',
+        taupe: 'var(--taupe)',
+        tan: 'var(--tan)',
+        sage: 'var(--sage)',
         bg: 'var(--bg)',
         'bg-alt': 'var(--bg-alt)',
         surface: 'var(--surface)',
         ink: 'var(--ink)',
-        'ink-invert': 'var(--ink-invert)',
         soft: 'var(--soft)',
+        accent: 'var(--accent)',
+        'accent-hover': 'var(--accent-hover)',
         line: 'var(--line)',
         'line-strong': 'var(--line-strong)',
-        plate: 'var(--plate)',
-        sky: 'var(--sky)',
       },
       fontFamily: {
-        display: [
-          'var(--font-display, "Bodoni Moda")',
-          'Bodoni Moda',
-          'Didot',
-          'serif',
-        ],
-        body: [
-          'var(--font-body, "Inter")',
-          'Inter',
-          'system-ui',
-          'sans-serif',
-        ],
-        amharic: ['Noto Sans Ethiopic', 'Abyssinica SIL', 'serif'],
+        display: ['var(--font-display)'],
+        body: ['var(--font-body)'],
+        script: ['var(--font-script)'],
+        amharic: ['var(--font-amharic)'],
       },
-      letterSpacing: {
-        eyebrow: '0.3em',
+      maxWidth: {
+        shell: '75rem',
       },
-      transitionDuration: {
-        dur: 'var(--dur)',
+      borderRadius: {
+        '4xl': '2rem',
       },
       transitionTimingFunction: {
         kairo: 'var(--ease)',
       },
-      maxWidth: {
-        shell: '90rem',
-      },
     },
   },
   plugins: [],
-}
+};
