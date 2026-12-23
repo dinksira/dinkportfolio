@@ -27,10 +27,18 @@ export default function Header() {
   }, []);
 
   const onClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    setOpen(false);
     if (pathname === '/') {
       e.preventDefault();
-      scrollTo(`#${id}`, -84);
+      setOpen(false);
+      // Wait for the mobile drawer's height transition before measuring the
+      // target, otherwise the section moves up mid-scroll and we overshoot.
+      if (open) {
+        window.setTimeout(() => scrollTo(`#${id}`, -84), 320);
+      } else {
+        scrollTo(`#${id}`, -84);
+      }
+    } else {
+      setOpen(false);
     }
   };
 

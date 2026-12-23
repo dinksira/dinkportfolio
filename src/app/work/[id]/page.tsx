@@ -7,6 +7,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { ScrollProvider } from '@/components/kairo/ScrollProvider';
 import { identity, projects } from '@/data/profile';
+import { projectDetails } from '@/data/projectDetails';
 
 export function generateStaticParams() {
   return projects.map((project) => ({ id: String(project.id) }));
@@ -29,8 +30,17 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
   const project = projects.find((p) => String(p.id) === params.id);
   if (!project) notFound();
 
+  const detail = projectDetails[project.id];
   const index = projects.findIndex((p) => p.id === project.id);
   const next = projects[(index + 1) % projects.length];
+  const links = [...(project.links ?? []), ...(detail?.extraLinks ?? [])];
+
+  const meta = [
+    { label: 'Role', value: project.category },
+    ...(detail?.platform ? [{ label: 'Platform', value: detail.platform }] : []),
+    ...(detail?.client ? [{ label: 'Client', value: detail.client }] : []),
+    ...(detail?.status ? [{ label: 'Status', value: detail.status }] : []),
+  ];
 
   return (
     <ScrollProvider>
@@ -61,6 +71,10 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
               </p>
             </div>
 
+            <p className="mt-6 max-w-[62ch] text-base leading-relaxed text-soft sm:text-lg">
+              {project.description}
+            </p>
+
             {project.image && (
               <div className="mt-10 rounded-[2rem] bg-peach p-3 sm:p-5">
                 <div className="relative aspect-[16/9] overflow-hidden rounded-[1.5rem] bg-card">
@@ -76,49 +90,210 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
               </div>
             )}
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-2xl border border-tan/60 bg-card px-5 py-4 text-sm">
-              <p>
-                <span className="text-[0.625rem] uppercase tracking-[0.18em] text-taupe">
-                  Role
-                </span>
-                <span className="ml-2 text-ink">{project.category}</span>
-              </p>
-              <p>
-                <span className="text-[0.625rem] uppercase tracking-[0.18em] text-taupe">
-                  Stack
-                </span>
-                <span className="ml-2 text-ink">{project.tags.join(' · ')}</span>
-              </p>
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              {meta.map((m) => (
+                <p
+                  key={m.label}
+                  className="rounded-full border border-tan/70 bg-card px-4 py-1.5 text-xs"
+                >
+                  <span className="text-[0.625rem] uppercase tracking-[0.16em] text-taupe">
+                    {m.label}
+                  </span>
+                  <span className="ml-2 text-ink">{m.value}</span>
+                </p>
+              ))}
             </div>
 
-            <div className="mx-auto mt-16 max-w-[760px]">
-              <h2 className="display-sm text-ink">
-                The <em>project</em>
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-soft">
-                {project.description}
-              </p>
-
-              <h2 className="display-sm mt-12 text-ink">
-                Stack &amp; <em>tools</em>
-              </h2>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {project.tags.map((tag) => (
-                  <li key={tag} className="chip">
-                    {tag}
-                  </li>
-                ))}
-              </ul>
-
-              {project.links && project.links.length > 0 && (
+            <div className="mx-auto mt-16 max-w-[820px]">
+              {detail && (
                 <>
-                  <h2 className="display-sm mt-12 text-ink">
+                  {/* Overview */}
+                  <section>
+                    <h2 className="display-sm text-ink">
+                      The <em>project</em>
+                    </h2>
+                    <p className="mt-4 text-base leading-relaxed text-soft">
+                      {detail.overview}
+                    </p>
+                  </section>
+
+                  {/* Features */}
+                  <section className="mt-14">
+                    <h2 className="display-sm text-ink">
+                      What it <em>does</em>
+                    </h2>
+                    <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                      {detail.featureGroups.map((group) => (
+                        <div
+                          key={group.title}
+                          className="rounded-2xl border border-tan/60 bg-card p-5"
+                        >
+                          <h3 className="font-display text-lg text-ink">
+                            {group.title}
+                          </h3>
+                          <ul className="mt-3 space-y-2">
+                            {group.items.map((item) => (
+                              <li
+                                key={item}
+                                className="flex items-start gap-2.5 text-[0.8125rem] leading-relaxed text-soft"
+                              >
+                                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rust" />
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* Architecture */}
+                  <section className="mt-14">
+                    <h2 className="display-sm text-ink">
+                      Under the <em>hood</em>
+                    </h2>
+                    <ol className="mt-6 grid gap-4 sm:grid-cols-2">
+                      {detail.flow.map((step, i) => (
+                        <li key={step.title} className="rounded-2xl bg-peach p-5">
+                          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-rust/30 bg-cream text-[0.6875rem] font-medium text-rust">
+                            {String(i + 1).padStart(2, '0')}
+                          </span>
+                          <h3 className="mt-4 font-display text-lg text-ink">
+                            {step.title}
+                          </h3>
+                          <ul className="mt-2 space-y-1.5 text-[0.8125rem] leading-relaxed text-soft">
+                            {step.items.map((item) => (
+                              <li key={item}>{item}</li>
+                            ))}
+                          </ul>
+                        </li>
+                      ))}
+                    </ol>
+                  </section>
+
+                  {/* Stack */}
+                  <section className="mt-14">
+                    <h2 className="display-sm text-ink">
+                      Stack &amp; <em>tools</em>
+                    </h2>
+                    <dl className="mt-6 divide-y divide-line/70 border-y border-line/70">
+                      {detail.stack.map((s) => (
+                        <div
+                          key={s.layer}
+                          className="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:gap-6"
+                        >
+                          <dt className="w-36 shrink-0 text-[0.625rem] uppercase tracking-[0.18em] text-taupe">
+                            {s.layer}
+                          </dt>
+                          <dd className="text-sm text-ink">{s.tech}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+
+                  {/* Metrics */}
+                  <section className="mt-14">
+                    <h2 className="display-sm text-ink">
+                      At a <em>glance</em>
+                    </h2>
+                    <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                      {detail.metrics.map((m) => (
+                        <div key={m.label} className="rounded-2xl bg-peach p-5">
+                          <dd
+                            className={`font-display text-rust ${
+                              m.value.length > 8
+                                ? 'text-lg sm:text-xl'
+                                : 'text-2xl sm:text-3xl'
+                            }`}
+                          >
+                            {m.value}
+                          </dd>
+                          <dt className="mt-1 text-[0.625rem] uppercase tracking-[0.14em] text-taupe">
+                            {m.label}
+                          </dt>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+
+                  {/* Roles */}
+                  {detail.roles && (
+                    <section className="mt-14">
+                      <h2 className="display-sm text-ink">
+                        Roles &amp; <em>permissions</em>
+                      </h2>
+                      <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                        {detail.roles.map((role) => (
+                          <li
+                            key={role.title}
+                            className="rounded-2xl border border-tan/60 bg-card p-4"
+                          >
+                            <p className="font-display text-lg text-ink">{role.title}</p>
+                            <p className="mt-1 text-xs leading-relaxed text-soft">
+                              {role.note}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+
+                  {/* Principles */}
+                  {detail.principles && (
+                    <section className="mt-14">
+                      <h2 className="display-sm text-ink">
+                        Architecture <em>principles</em>
+                      </h2>
+                      <ol className="mt-6 space-y-3">
+                        {detail.principles.map((principle, i) => (
+                          <li
+                            key={principle}
+                            className="flex gap-4 rounded-2xl border border-tan/60 bg-card p-4"
+                          >
+                            <span className="font-display text-lg leading-none text-rust">
+                              {String(i + 1).padStart(2, '0')}
+                            </span>
+                            <p className="text-sm leading-relaxed text-soft">
+                              {principle}
+                            </p>
+                          </li>
+                        ))}
+                      </ol>
+                    </section>
+                  )}
+
+                  {/* Future */}
+                  {detail.future && (
+                    <section className="mt-14">
+                      <h2 className="display-sm text-ink">
+                        Where it could <em>go next</em>
+                      </h2>
+                      <ul className="mt-6 space-y-2.5">
+                        {detail.future.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-start gap-3 text-sm leading-relaxed text-soft"
+                          >
+                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rust" />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+                </>
+              )}
+
+              {/* Links */}
+              {links.length > 0 && (
+                <section className="mt-14">
+                  <h2 className="display-sm text-ink">
                     See it <em>live</em>
                   </h2>
                   <div className="mt-4 flex flex-wrap gap-3">
-                    {project.links.map((link) => (
+                    {links.map((link) => (
                       <a
-                        key={link.label}
+                        key={`${link.label}-${link.href}`}
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -129,9 +304,10 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
                       </a>
                     ))}
                   </div>
-                </>
+                </section>
               )}
 
+              {/* Next project */}
               <div className="mt-16 flex flex-col justify-between gap-6 rounded-[1.75rem] bg-peach p-7 sm:flex-row sm:items-center">
                 <div>
                   <p className="text-[0.625rem] uppercase tracking-[0.2em] text-rust">
